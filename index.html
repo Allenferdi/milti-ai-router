@@ -159,6 +159,16 @@
       color: #60a5fa;
     }
 
+    .file-badge-msg {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.15);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+      font-family: monospace;
+    }
+
     .message pre {
       background-color: #020617;
       border: 1px solid var(--border);
@@ -186,18 +196,64 @@
       border-radius: 4px;
     }
 
+    /* Input Area & Attachment Preview */
     .input-wrapper {
       background-color: var(--bg-card);
       border-top: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 12px 20px;
     }
 
-    .input-box {
+    .input-container-inner {
       max-width: 900px;
       margin: 0 auto;
       display: flex;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #attachment-preview {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background-color: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+
+    #attachment-preview.active {
+      display: flex;
+    }
+
+    .remove-file-btn {
+      background: none;
+      color: var(--danger);
+      padding: 2px 6px;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .input-box {
+      display: flex;
+      gap: 8px;
       align-items: flex-end;
+    }
+
+    .btn-attach {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      padding: 12px 14px;
+      font-size: 1rem;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-attach:hover {
+      background-color: #475569;
     }
 
     textarea {
@@ -306,14 +362,24 @@
   <div id="chat-container">
     <div class="message ai">
       <span class="provider-tag">Sistem</span>
-      <div>Halo! Klik tombol <strong>⚙️ API Keys</strong> di pojok kanan atas untuk memasukkan kunci API gratis dari Google Gemini, Groq, atau OpenRouter. Semua kunci tersimpan aman di <code>localStorage</code> browser kamu sendiri.<br><br>Sistem akan otomatis memutar permintaan ke penyedia berikutnya jika salah satu terkena limit (Error 429) atau gangguan.</div>
+      <div>Halo! Klik <strong>📎</strong> di sebelah kolom ketik untuk melampirkan file kode (<code>.html</code>, <code>.js</code>, <code>.css</code>, <code>.txt</code>, <code>.json</code>) langsung dari perangkatmu.<br><br>Sistem tetap akan otomatis memutar permintaan ke AI cadangan jika salah satu terkena limit.</div>
     </div>
   </div>
 
   <div class="input-wrapper">
-    <div class="input-box">
-      <textarea id="prompt-input" rows="1" placeholder="Tulis pertanyaan atau tempel kode di sini... (Enter untuk kirim, Shift+Enter baris baru)"></textarea>
-      <button id="send-btn" class="btn-primary" onclick="handleSend()">Kirim</button>
+    <div class="input-container-inner">
+      <!-- Pratinjau File Terlampir -->
+      <div id="attachment-preview">
+        <span id="attachment-info">📄 file.html (0 KB)</span>
+        <button class="remove-file-btn" onclick="removeAttachment()" title="Hapus lampiran">✕ Batal</button>
+      </div>
+
+      <div class="input-box">
+        <input type="file" id="file-input" accept=".html,.htm,.js,.css,.txt,.json,.md,.py,.csv" style="display: none;" onchange="handleFileSelect(event)" />
+        <button class="btn-attach" onclick="document.getElementById('file-input').click()" title="Lampirkan file kode (.html, .js, .css, .txt)">📎</button>
+        <textarea id="prompt-input" rows="1" placeholder="Tulis pertanyaan atau instruksi untuk file yang dilampirkan..."></textarea>
+        <button id="send-btn" class="btn-primary" onclick="handleSend()">Kirim</button>
+      </div>
     </div>
   </div>
 
@@ -338,7 +404,7 @@
       </div>
 
       <div class="form-group">
-        <label>System Prompt (Peran AI)</label>
+        <label>System Prompt (Peran AI / Konteks Proyek)</label>
         <input type="text" id="system-prompt" value="Kamu adalah asisten pemrograman senior yang membantu mengembangkan proyek secara ringkas, akurat, dan terstruktur." />
       </div>
 
@@ -351,6 +417,7 @@
 
   <script>
     let chatHistory = JSON.parse(localStorage.getItem("multi_ai_history") || "[]");
+    let attachedFile = null; // Menyimpan { name, content, sizeKB }
 
     const chatContainer = document.getElementById("chat-container");
     const promptInput = document.getElementById("prompt-input");
@@ -373,6 +440,37 @@
         handleSend();
       }
     });
+
+    // Penanganan Upload File Kode
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const sizeKB = (file.size / 1024).toFixed(1);
+      if (file.size > 500 * 1024) {
+        alert("Ukuran file terlalu besar (maksimal 500 KB) agar tidak melebihi batas token API gratis.");
+        event.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        attachedFile = {
+          name: file.name,
+          content: e.target.result,
+          sizeKB: sizeKB
+        };
+        document.getElementById("attachment-info").textContent = `📄 ${file.name} (${sizeKB} KB)`;
+        document.getElementById("attachment-preview").classList.add("active");
+      };
+      reader.readAsText(file);
+    }
+
+    function removeAttachment() {
+      attachedFile = null;
+      document.getElementById("file-input").value = "";
+      document.getElementById("attachment-preview").classList.remove("active");
+    }
 
     function openSettings() {
       document.getElementById("key-gemini").value = localStorage.getItem("api_gemini") || "";
@@ -443,7 +541,7 @@
       setTimeout(() => (btn.textContent = "Salin"), 1500);
     }
 
-    function appendMessage(role, content, providerName = "") {
+    function appendMessage(role, displayContent, providerName = "", fileName = "") {
       const div = document.createElement("div");
       div.className = `message ${role === "user" ? "user" : "ai"}`;
 
@@ -454,8 +552,15 @@
         div.appendChild(badge);
       }
 
+      if (role === "user" && fileName) {
+        const fileTag = document.createElement("div");
+        fileTag.className = "file-badge-msg";
+        fileTag.textContent = `📎 Lampiran: ${fileName}`;
+        div.appendChild(fileTag);
+      }
+
       const body = document.createElement("div");
-      body.innerHTML = role === "user" ? content.replace(/\n/g, "<br>") : formatMessageText(content);
+      body.innerHTML = role === "user" ? displayContent.replace(/\n/g, "<br>") : formatMessageText(displayContent);
       div.appendChild(body);
 
       chatContainer.appendChild(div);
@@ -466,13 +571,13 @@
       if (chatHistory.length === 0) return;
       chatContainer.innerHTML = "";
       chatHistory.forEach((msg) => {
-        appendMessage(msg.role, msg.content, msg.provider || "");
+        appendMessage(msg.role, msg.display || msg.content, msg.provider || "", msg.fileName || "");
       });
     }
 
     async function handleSend() {
       const text = promptInput.value.trim();
-      if (!text) return;
+      if (!text && !attachedFile) return;
 
       const geminiKey = localStorage.getItem("api_gemini");
       const groqKey = localStorage.getItem("api_groq");
@@ -484,14 +589,34 @@
         return;
       }
 
+      const userInstruction = text || "Tolong analisis dan periksa kode dalam file terlampir ini.";
+      let fullPayloadText = userInstruction;
+      let currentFileName = "";
+
+      if (attachedFile) {
+        currentFileName = attachedFile.name;
+        fullPayloadText = `${userInstruction}\n\n--- ISI FILE: ${attachedFile.name} ---\n\`\`\`\n${attachedFile.content}\n\`\`\``;
+      }
+
       promptInput.value = "";
       promptInput.style.height = "48px";
       sendBtn.disabled = true;
 
-      appendMessage("user", text);
-      chatHistory.push({ role: "user", content: text });
+      // Tampilkan pesan ringkas di UI agar chat tidak penuh ribuan baris kode
+      appendMessage("user", userInstruction, "", currentFileName);
 
-      const recentContext = chatHistory.slice(-12);
+      // Simpan teks lengkap (termasuk isi file) ke memori riwayat AI
+      chatHistory.push({
+        role: "user",
+        display: userInstruction,
+        fileName: currentFileName,
+        content: fullPayloadText
+      });
+
+      removeAttachment();
+
+      // Ambil 10 pesan terakhir agar hemat token saat membawa file kode besar
+      const recentContext = chatHistory.slice(-10);
       const systemPrompt =
         localStorage.getItem("system_prompt") || "Kamu adalah asisten AI yang membantu.";
 
@@ -522,7 +647,7 @@
         try {
           const reply = await provider.fn();
           appendMessage("assistant", reply, provider.name);
-          chatHistory.push({ role: "assistant", content: reply, provider: provider.name });
+          chatHistory.push({ role: "assistant", display: reply, content: reply, provider: provider.name });
           localStorage.setItem("multi_ai_history", JSON.stringify(chatHistory));
           break;
         } catch (err) {
@@ -530,7 +655,7 @@
           if (i < providers.length - 1) {
             addSystemLog(`${provider.name} limit/error (${err.message}). Beralih ke ${providers[i + 1].name}...`);
           } else {
-            addSystemLog(`Semua provider gagal merespons. Periksa kembali API Key atau kuota Anda.`);
+            addSystemLog(`Semua provider gagal merespons. Periksa kembali API Key atau ukuran file Anda.`);
           }
         }
       }
