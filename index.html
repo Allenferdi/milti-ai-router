@@ -468,7 +468,7 @@
     <div id="chat-container">
       <div class="message ai">
         <span class="provider-tag">System • macOS UI</span>
-        <div>Selamat datang di <strong>Multi-AI Studio</strong>. Klik tombol <strong>📎</strong> di sebelah kiri bawah untuk melampirkan file proyek (<code>.html</code>, <code>.js</code>, <code>.css</code>, <code>.txt</code>, <code>.json</code>).<br><br>Sistem otomatis melakukan <em>failover</em> berantai dari <strong>Google Gemini</strong> → <strong>Groq</strong> → <strong>OpenRouter</strong> jika terjadi batas kuota atau kendala server.</div>
+        <div>Selamat datang di <strong>Multi-AI Studio</strong>. Klik tombol <strong>📎</strong> di sebelah kiri bawah untuk melampirkan file proyek (<code>.html</code>, <code>.js</code>, <code>.css</code>, <code>.txt</code>, <code>.json</code>).<br><br>Sistem otomatis melakukan <em>failover</em> berantai dari <strong>Google Gemini (3.8 Flash)</strong> → <strong>Groq (Llama 3.1 8B)</strong> → <strong>OpenRouter</strong> jika terjadi batas kuota atau kendala server.</div>
       </div>
     </div>
 
@@ -727,14 +727,14 @@
       const providers = [];
       if (geminiKey) {
         providers.push({
-          name: "Google Gemini (2.5 Flash)",
+          name: "Google Gemini (3.8 Flash)",
           fn: () => callGemini(geminiKey, systemPrompt, recentContext),
         });
       }
       if (groqKey) {
         providers.push({
-          name: "Groq (Llama 3.3 70B)",
-          fn: () => callOpenAICompatible("https://api.groq.com/openai/v1/chat/completions", groqKey, "llama-3.3-70b-versatile", systemPrompt, recentContext),
+          name: "Groq (Llama 3.1 8B Instant)",
+          fn: () => callOpenAICompatible("https://api.groq.com/openai/v1/chat/completions", groqKey, "llama-3.1-8b-instant", systemPrompt, recentContext),
         });
       }
       if (openrouterKey) {
@@ -769,7 +769,7 @@
     }
 
     async function callGemini(apiKey, systemPrompt, history) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent`;
 
       const contents = history.map((m) => ({
         role: m.role === "assistant" ? "model" : "user",
