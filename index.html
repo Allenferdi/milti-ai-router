@@ -3,209 +3,280 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Multi-AI Dev Assistant (Auto-Fallback)</title>
+  <title>Multi-AI Studio — macOS Edition</title>
   <style>
     :root {
-      --bg-main: #0f172a;
-      --bg-card: #1e293b;
-      --bg-input: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --user-bubble: #2563eb;
-      --ai-bubble: #1e293b;
-      --border: #334155;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
+      --desktop-bg: radial-gradient(circle at 15% 20%, #1e293b 0%, #0f172a 45%, #090d16 100%);
+      --window-bg: rgba(28, 28, 30, 0.78);
+      --toolbar-bg: rgba(44, 44, 46, 0.72);
+      --card-bg: rgba(44, 44, 46, 0.85);
+      --input-bg: rgba(58, 58, 60, 0.75);
+      --border-light: rgba(255, 255, 255, 0.12);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --text-primary: #f5f5f7;
+      --text-secondary: #98989d;
+      --apple-blue: #0a84ff;
+      --apple-blue-hover: #0071e3;
+      --apple-green: #30d158;
+      --apple-orange: #ff9f0a;
+      --apple-red: #ff453a;
+      --shadow-window: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.14);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      display: flex;
-      flex-direction: column;
+      background: var(--desktop-bg);
+      color: var(--text-primary);
       height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
       overflow: hidden;
     }
 
-    header {
-      background-color: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+    /* Jendela Utama Ala macOS */
+    .mac-window {
+      width: 100%;
+      max-width: 980px;
+      height: 100%;
+      max-height: 92vh;
+      background: var(--window-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-radius: 16px;
+      box-shadow: var(--shadow-window);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 10;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    .brand {
+    /* Titlebar & Traffic Lights */
+    .mac-titlebar {
+      background: var(--toolbar-bg);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .traffic-lights {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 110px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.25);
+    }
+
+    .dot.close { background-color: #ff5f56; }
+    .dot.minimize { background-color: #ffbd2e; }
+    .dot.maximize { background-color: #27c93f; }
+
+    .window-title {
       display: flex;
       align-items: center;
       gap: 10px;
-    }
-
-    .brand h1 {
-      font-size: 1.1rem;
+      font-size: 0.9rem;
       font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
     }
 
-    .status-badge {
-      font-size: 0.75rem;
-      padding: 4px 10px;
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 3px 10px;
       border-radius: 999px;
-      background-color: rgba(16, 185, 129, 0.15);
-      color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      background: rgba(48, 209, 88, 0.16);
+      color: var(--apple-green);
+      border: 1px solid rgba(48, 209, 88, 0.3);
     }
 
-    .header-actions {
+    .toolbar-actions {
       display: flex;
       gap: 8px;
+      min-width: 110px;
+      justify-content: flex-end;
     }
 
+    /* Tombol Gaya macOS */
     button {
       cursor: pointer;
       border: none;
       border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
+      padding: 6px 12px;
+      font-size: 0.8rem;
       font-weight: 500;
-      transition: all 0.2s;
+      transition: all 0.18s ease;
     }
 
-    .btn-secondary {
-      background-color: var(--bg-input);
-      color: var(--text-main);
+    .mac-btn {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
     }
 
-    .btn-secondary:hover {
-      background-color: #475569;
+    .mac-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
     }
 
-    .btn-primary {
-      background-color: var(--accent);
-      color: white;
+    .mac-btn-danger {
+      background: rgba(255, 69, 58, 0.14);
+      color: var(--apple-red);
+      border: 1px solid rgba(255, 69, 58, 0.25);
     }
 
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
+    .mac-btn-danger:hover {
+      background: rgba(255, 69, 58, 0.24);
     }
 
-    .btn-danger {
-      background-color: rgba(239, 68, 68, 0.15);
-      color: var(--danger);
-      border: 1px solid rgba(239, 68, 68, 0.3);
+    .mac-btn-primary {
+      background: var(--apple-blue);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 10px;
     }
 
-    .btn-danger:hover {
-      background-color: rgba(239, 68, 68, 0.25);
+    .mac-btn-primary:hover {
+      background: var(--apple-blue-hover);
     }
 
+    .mac-btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Area Percakapan */
     #chat-container {
       flex: 1;
       overflow-y: auto;
-      padding: 20px;
+      padding: 22px 26px;
       display: flex;
       flex-direction: column;
       gap: 16px;
-      max-width: 900px;
-      width: 100%;
-      margin: 0 auto;
+      scroll-behavior: smooth;
+    }
+
+    #chat-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #chat-container::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
     }
 
     .message {
-      max-width: 85%;
-      padding: 14px 18px;
-      border-radius: 14px;
+      max-width: 82%;
+      padding: 13px 17px;
+      border-radius: 16px;
       line-height: 1.55;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       word-wrap: break-word;
     }
 
+    /* Gelembung iMessage User */
     .message.user {
       align-self: flex-end;
-      background-color: var(--user-bubble);
-      color: white;
-      border-bottom-right-radius: 4px;
+      background: linear-gradient(180deg, #1d9bf0 0%, #0a84ff 100%);
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+      box-shadow: 0 4px 14px rgba(10, 132, 255, 0.28);
     }
 
+    /* Gelembung AI */
     .message.ai {
       align-self: flex-start;
-      background-color: var(--ai-bubble);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-bottom-left-radius: 5px;
       width: 100%;
     }
 
     .provider-tag {
-      display: inline-block;
-      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
       font-weight: 600;
+      letter-spacing: 0.03em;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      padding: 2px 8px;
-      border-radius: 4px;
+      padding: 3px 9px;
+      border-radius: 6px;
       margin-bottom: 8px;
-      background-color: rgba(59, 130, 246, 0.2);
-      color: #60a5fa;
+      background: rgba(10, 132, 255, 0.16);
+      color: #64d2ff;
+      border: 1px solid rgba(10, 132, 255, 0.28);
     }
 
     .file-badge-msg {
       display: inline-block;
-      background-color: rgba(255, 255, 255, 0.15);
+      background: rgba(0, 0, 0, 0.22);
       padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.8rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
       margin-bottom: 8px;
-      font-family: monospace;
+      font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
     }
 
+    /* Blok Kode Gaya Xcode / Terminal macOS */
     .message pre {
-      background-color: #020617;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
+      background: rgba(18, 18, 20, 0.92);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 14px;
       margin: 10px 0;
       overflow-x: auto;
       position: relative;
     }
 
     .message code {
-      font-family: "Fira Code", Consolas, Monaco, monospace;
-      font-size: 0.85rem;
-      color: #e2e8f0;
+      font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+      color: #e5e5ea;
     }
 
     .copy-code-btn {
       position: absolute;
-      top: 6px;
-      right: 6px;
-      background: #334155;
-      color: #f8fafc;
+      top: 8px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
       font-size: 0.7rem;
-      padding: 4px 8px;
-      border-radius: 4px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
     }
 
-    /* Input Area & Attachment Preview */
-    .input-wrapper {
-      background-color: var(--bg-card);
-      border-top: 1px solid var(--border);
-      padding: 12px 20px;
+    .copy-code-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
     }
 
-    .input-container-inner {
-      max-width: 900px;
-      margin: 0 auto;
+    /* Area Input Bawah */
+    .mac-footer {
+      background: var(--toolbar-bg);
+      border-top: 1px solid var(--border-subtle);
+      padding: 14px 20px;
+    }
+
+    .footer-inner {
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -215,12 +286,12 @@
       display: none;
       align-items: center;
       justify-content: space-between;
-      background-color: rgba(59, 130, 246, 0.15);
-      border: 1px solid rgba(59, 130, 246, 0.4);
-      color: #93c5fd;
+      background: rgba(10, 132, 255, 0.14);
+      border: 1px solid rgba(10, 132, 255, 0.35);
+      color: #64d2ff;
       padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
+      border-radius: 9px;
+      font-size: 0.8rem;
     }
 
     #attachment-preview.active {
@@ -229,55 +300,60 @@
 
     .remove-file-btn {
       background: none;
-      color: var(--danger);
+      color: var(--apple-red);
       padding: 2px 6px;
-      font-size: 0.85rem;
-      font-weight: bold;
+      font-size: 0.8rem;
+      font-weight: 600;
     }
 
-    .input-box {
+    .input-row {
       display: flex;
-      gap: 8px;
+      gap: 10px;
       align-items: flex-end;
     }
 
     .btn-attach {
-      background-color: var(--bg-input);
-      color: var(--text-main);
-      padding: 12px 14px;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-light);
+      padding: 11px 13px;
       font-size: 1rem;
-      border-radius: 10px;
+      border-radius: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .btn-attach:hover {
-      background-color: #475569;
+      background: rgba(255, 255, 255, 0.18);
     }
 
     textarea {
       flex: 1;
-      background-color: var(--bg-input);
-      border: 1px solid #475569;
-      border-radius: 10px;
-      color: var(--text-main);
-      padding: 12px 14px;
-      font-size: 0.95rem;
+      background: var(--input-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      color: var(--text-primary);
+      padding: 11px 15px;
+      font-size: 0.92rem;
       resize: none;
-      min-height: 48px;
-      max-height: 180px;
+      min-height: 44px;
+      max-height: 170px;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     textarea:focus {
-      border-color: var(--accent);
+      border-color: var(--apple-blue);
+      box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
     }
 
+    /* Sheet Modal Gaya macOS */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
       display: none;
       justify-content: center;
       align-items: center;
@@ -289,25 +365,27 @@
       display: flex;
     }
 
-    .modal {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      max-width: 500px;
+    .mac-sheet {
+      background: rgba(36, 36, 38, 0.95);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      max-width: 480px;
       width: 100%;
       padding: 24px;
     }
 
-    .modal h2 {
-      font-size: 1.2rem;
-      margin-bottom: 8px;
+    .mac-sheet h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 6px;
     }
 
-    .modal p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
+    .mac-sheet p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
       margin-bottom: 18px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .form-group {
@@ -316,19 +394,26 @@
 
     .form-group label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 500;
+      color: var(--text-secondary);
       margin-bottom: 6px;
     }
 
     .form-group input {
       width: 100%;
-      padding: 10px 12px;
-      background-color: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--text-main);
-      font-size: 0.9rem;
+      padding: 9px 12px;
+      background: rgba(20, 20, 22, 0.85);
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--apple-blue);
+      box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
     }
 
     .modal-footer {
@@ -339,62 +424,85 @@
     }
 
     .system-log {
-      font-size: 0.8rem;
-      color: var(--warning);
+      font-size: 0.78rem;
+      color: var(--apple-orange);
+      background: rgba(255, 159, 10, 0.1);
+      border: 1px solid rgba(255, 159, 10, 0.22);
+      padding: 6px 12px;
+      border-radius: 8px;
+      align-self: center;
       text-align: center;
-      margin: 4px 0;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      .mac-window { max-height: 100vh; border-radius: 0; }
+      .traffic-lights { min-width: auto; }
+      .message { max-width: 92%; }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="brand">
-      <h1>Multi-AI Router</h1>
-      <span id="active-status" class="status-badge">Siap</span>
-    </div>
-    <div class="header-actions">
-      <button class="btn-danger" onclick="clearChat()">Hapus Chat</button>
-      <button class="btn-secondary" onclick="openSettings()">⚙️ API Keys</button>
-    </div>
-  </header>
+  <div class="mac-window">
+    <!-- Titlebar Ala MacBook -->
+    <header class="mac-titlebar">
+      <div class="traffic-lights">
+        <span class="dot close" title="Close"></span>
+        <span class="dot minimize" title="Minimize"></span>
+        <span class="dot maximize" title="Maximize"></span>
+      </div>
 
-  <div id="chat-container">
-    <div class="message ai">
-      <span class="provider-tag">Sistem</span>
-      <div>Halo! Klik <strong>📎</strong> di sebelah kolom ketik untuk melampirkan file kode (<code>.html</code>, <code>.js</code>, <code>.css</code>, <code>.txt</code>, <code>.json</code>) langsung dari perangkatmu.<br><br>Sistem tetap akan otomatis memutar permintaan ke AI cadangan jika salah satu terkena limit.</div>
+      <div class="window-title">
+        <span>Multi-AI Studio</span>
+        <span id="active-status" class="status-pill">Siap</span>
+      </div>
+
+      <div class="toolbar-actions">
+        <button class="mac-btn-danger" onclick="clearChat()">Hapus</button>
+        <button class="mac-btn" onclick="openSettings()">⚙️ API Keys</button>
+      </div>
+    </header>
+
+    <!-- Area Chat -->
+    <div id="chat-container">
+      <div class="message ai">
+        <span class="provider-tag">System • macOS UI</span>
+        <div>Selamat datang di <strong>Multi-AI Studio</strong>. Klik tombol <strong>📎</strong> di sebelah kiri bawah untuk melampirkan file proyek (<code>.html</code>, <code>.js</code>, <code>.css</code>, <code>.txt</code>, <code>.json</code>).<br><br>Sistem otomatis melakukan <em>failover</em> berantai dari <strong>Google Gemini</strong> → <strong>Groq</strong> → <strong>OpenRouter</strong> jika terjadi batas kuota atau kendala server.</div>
+      </div>
+    </div>
+
+    <!-- Footer Input -->
+    <div class="mac-footer">
+      <div class="footer-inner">
+        <div id="attachment-preview">
+          <span id="attachment-info">📄 file.html (0 KB)</span>
+          <button class="remove-file-btn" onclick="removeAttachment()">✕ Batal</button>
+        </div>
+
+        <div class="input-row">
+          <input type="file" id="file-input" accept=".html,.htm,.js,.css,.txt,.json,.md,.py,.csv" style="display: none;" onchange="handleFileSelect(event)" />
+          <button class="btn-attach" onclick="document.getElementById('file-input').click()" title="Lampirkan file kode">📎</button>
+          <textarea id="prompt-input" rows="1" placeholder="Ketik pesan atau instruksi analisis kode..."></textarea>
+          <button id="send-btn" class="mac-btn-primary" onclick="handleSend()">Kirim</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="input-wrapper">
-    <div class="input-container-inner">
-      <!-- Pratinjau File Terlampir -->
-      <div id="attachment-preview">
-        <span id="attachment-info">📄 file.html (0 KB)</span>
-        <button class="remove-file-btn" onclick="removeAttachment()" title="Hapus lampiran">✕ Batal</button>
-      </div>
-
-      <div class="input-box">
-        <input type="file" id="file-input" accept=".html,.htm,.js,.css,.txt,.json,.md,.py,.csv" style="display: none;" onchange="handleFileSelect(event)" />
-        <button class="btn-attach" onclick="document.getElementById('file-input').click()" title="Lampirkan file kode (.html, .js, .css, .txt)">📎</button>
-        <textarea id="prompt-input" rows="1" placeholder="Tulis pertanyaan atau instruksi untuk file yang dilampirkan..."></textarea>
-        <button id="send-btn" class="btn-primary" onclick="handleSend()">Kirim</button>
-      </div>
-    </div>
-  </div>
-
+  <!-- Modal Pengaturan API -->
   <div id="settings-modal" class="modal-overlay">
-    <div class="modal">
-      <h2>Pengaturan API Key Lokal</h2>
-      <p>Kunci API hanya disimpan di memori browser perangkat ini dan tidak pernah dikirim ke server mana pun selain penyedia AI resmi.</p>
+    <div class="mac-sheet">
+      <h2>Pengaturan Kunci API Lokal</h2>
+      <p>Kunci disimpan secara lokal di <code>localStorage</code> browser perangkat ini dan kompatibel dengan format kunci baru Google (<code>AQ.</code> maupun <code>AIza</code>).</p>
 
       <div class="form-group">
-        <label>1. Google Gemini API Key (Prioritas Utama)</label>
-        <input type="password" id="key-gemini" placeholder="AIzaSy..." />
+        <label>1. Google Gemini API / Auth Key (Prioritas Utama)</label>
+        <input type="password" id="key-gemini" placeholder="AQ.Ab8... atau AIzaSy..." />
       </div>
 
       <div class="form-group">
-        <label>2. Groq API Key (Cadangan Super Cepat - Llama 3.3)</label>
+        <label>2. Groq API Key (Cadangan Kecepatan Tinggi)</label>
         <input type="password" id="key-groq" placeholder="gsk_..." />
       </div>
 
@@ -404,20 +512,20 @@
       </div>
 
       <div class="form-group">
-        <label>System Prompt (Peran AI / Konteks Proyek)</label>
+        <label>System Prompt (Konteks Proyek & Aturan Kerja)</label>
         <input type="text" id="system-prompt" value="Kamu adalah asisten pemrograman senior yang membantu mengembangkan proyek secara ringkas, akurat, dan terstruktur." />
       </div>
 
       <div class="modal-footer">
-        <button class="btn-secondary" onclick="closeSettings()">Batal</button>
-        <button class="btn-primary" onclick="saveSettings()">Simpan Pengaturan</button>
+        <button class="mac-btn" onclick="closeSettings()">Batal</button>
+        <button class="mac-btn-primary" onclick="saveSettings()">Simpan</button>
       </div>
     </div>
   </div>
 
   <script>
     let chatHistory = JSON.parse(localStorage.getItem("multi_ai_history") || "[]");
-    let attachedFile = null; // Menyimpan { name, content, sizeKB }
+    let attachedFile = null;
 
     const chatContainer = document.getElementById("chat-container");
     const promptInput = document.getElementById("prompt-input");
@@ -431,7 +539,7 @@
 
     promptInput.addEventListener("input", function () {
       this.style.height = "auto";
-      this.style.height = Math.min(this.scrollHeight, 180) + "px";
+      this.style.height = Math.min(this.scrollHeight, 170) + "px";
     });
 
     promptInput.addEventListener("keydown", function (e) {
@@ -441,14 +549,13 @@
       }
     });
 
-    // Penanganan Upload File Kode
     function handleFileSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
 
       const sizeKB = (file.size / 1024).toFixed(1);
       if (file.size > 500 * 1024) {
-        alert("Ukuran file terlalu besar (maksimal 500 KB) agar tidak melebihi batas token API gratis.");
+        alert("Ukuran file maksimal 500 KB agar tetap optimal untuk API gratis.");
         event.target.value = "";
         return;
       }
@@ -493,14 +600,14 @@
       localStorage.setItem("system_prompt", document.getElementById("system-prompt").value.trim());
       closeSettings();
       checkConfiguredKeys();
-      addSystemLog("Pengaturan API Key berhasil disimpan ke localStorage.");
+      addSystemLog("Pengaturan API Key tersimpan di localStorage.");
     }
 
     function checkConfiguredKeys() {
       const count = ["api_gemini", "api_groq", "api_openrouter"].filter(
         (k) => localStorage.getItem(k)
       ).length;
-      statusBadge.textContent = count > 0 ? `${count} Provider Aktif` : "Belum Ada API Key";
+      statusBadge.textContent = count > 0 ? `${count} Aktif` : "Belum Ada Key";
     }
 
     function clearChat() {
@@ -537,7 +644,7 @@
     function copyCode(btn) {
       const codeText = btn.nextElementSibling.innerText;
       navigator.clipboard.writeText(codeText);
-      btn.textContent = "Tersalin!";
+      btn.textContent = "Tersalin";
       setTimeout(() => (btn.textContent = "Salin"), 1500);
     }
 
@@ -555,7 +662,7 @@
       if (role === "user" && fileName) {
         const fileTag = document.createElement("div");
         fileTag.className = "file-badge-msg";
-        fileTag.textContent = `📎 Lampiran: ${fileName}`;
+        fileTag.textContent = `📎 ${fileName}`;
         div.appendChild(fileTag);
       }
 
@@ -584,12 +691,12 @@
       const openrouterKey = localStorage.getItem("api_openrouter");
 
       if (!geminiKey && !groqKey && !openrouterKey) {
-        alert("Masukkan minimal satu API Key di menu ⚙️ API Keys terlebih dahulu.");
+        alert("Masukkan minimal satu API Key di tombol ⚙️ API Keys terlebih dahulu.");
         openSettings();
         return;
       }
 
-      const userInstruction = text || "Tolong analisis dan periksa kode dalam file terlampir ini.";
+      const userInstruction = text || "Tolong analisis kode pada file terlampir ini.";
       let fullPayloadText = userInstruction;
       let currentFileName = "";
 
@@ -599,13 +706,11 @@
       }
 
       promptInput.value = "";
-      promptInput.style.height = "48px";
+      promptInput.style.height = "44px";
       sendBtn.disabled = true;
 
-      // Tampilkan pesan ringkas di UI agar chat tidak penuh ribuan baris kode
       appendMessage("user", userInstruction, "", currentFileName);
 
-      // Simpan teks lengkap (termasuk isi file) ke memori riwayat AI
       chatHistory.push({
         role: "user",
         display: userInstruction,
@@ -615,7 +720,6 @@
 
       removeAttachment();
 
-      // Ambil 10 pesan terakhir agar hemat token saat membawa file kode besar
       const recentContext = chatHistory.slice(-10);
       const systemPrompt =
         localStorage.getItem("system_prompt") || "Kamu adalah asisten AI yang membantu.";
@@ -642,7 +746,7 @@
 
       for (let i = 0; i < providers.length; i++) {
         const provider = providers[i];
-        statusBadge.textContent = `Menghubungi ${provider.name}...`;
+        statusBadge.textContent = `Menghubungi ${provider.name.split(" ")[0]}...`;
 
         try {
           const reply = await provider.fn();
@@ -653,9 +757,9 @@
         } catch (err) {
           console.warn(`Gagal pada ${provider.name}:`, err.message);
           if (i < providers.length - 1) {
-            addSystemLog(`${provider.name} limit/error (${err.message}). Beralih ke ${providers[i + 1].name}...`);
+            addSystemLog(`${provider.name} dilewati (${err.message}). Beralih ke ${providers[i + 1].name}...`);
           } else {
-            addSystemLog(`Semua provider gagal merespons. Periksa kembali API Key atau ukuran file Anda.`);
+            addSystemLog(`Semua provider gagal merespons (${err.message}).`);
           }
         }
       }
@@ -665,7 +769,7 @@
     }
 
     async function callGemini(apiKey, systemPrompt, history) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
 
       const contents = history.map((m) => ({
         role: m.role === "assistant" ? "model" : "user",
@@ -674,7 +778,10 @@
 
       const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: contents,
@@ -682,7 +789,9 @@
       });
 
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+        const errData = await res.json().catch(() => ({}));
+        const errMsg = errData.error?.message || `HTTP ${res.status}`;
+        throw new Error(errMsg);
       }
 
       const data = await res.json();
@@ -709,7 +818,9 @@
       });
 
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+        const errData = await res.json().catch(() => ({}));
+        const errMsg = errData.error?.message || `HTTP ${res.status}`;
+        throw new Error(errMsg);
       }
 
       const data = await res.json();
